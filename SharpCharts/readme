@@ -1,0 +1,27 @@
+----------------------------------------------
+CMD Commands
+----------------------------------------------
+
+python -m django startproject project_name
+
+python manage.py runserver
+
+python manage.py migrate
+
+python manage.py createsuperuser
+
+python manage.py startapp viewapp
+
+python manage.py makemigrations viewapp
+python manage.py migrate
+
+----------------------------------------------
+libraries
+----------------------------------------------
+pip install python-decouple
+    // for .env and .gitignore to keep confidentials
+
+directory cmd :
+    ..\.venv\Scripts\activate
+
+python manage.py runserver 0.0.0.0:8000

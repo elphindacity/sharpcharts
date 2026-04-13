@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+  <form action="" method= "post">
+      {% csrf_token %}
+      <br>
+      <label for="stext">Search Author Name:</label>
+      <input type="text" name="stext" id="stext">
+      <input type="submit" value="Search">
+  </form>
+{% endblock %}

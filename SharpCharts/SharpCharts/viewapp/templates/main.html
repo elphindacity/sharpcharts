@@ -1,0 +1,10 @@
+{% extends "layout.html" %}
+{% block content %}
+    <h1>Welcome to SharpCharts</h1>
+    <hr>
+    <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Play</button>
+</form>
+{% endblock content %}

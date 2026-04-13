@@ -1,0 +1,32 @@
+{% extends "layout.html" %}
+{% block content %}
+    <h1>TESTING ( Game name )</h1>
+    <hr/>
+
+<!-- Target Image -->
+<svg width="200" height="200" viewBox="0 0 100 100">
+  {% for ring in rings %}
+    <rect
+      x="{{ ring.offset }}"
+      y="{{ ring.offset }}"
+      width="{{ ring.size }}"
+      height="{{ ring.size }}"
+      fill="white"
+      stroke="black"
+      onclick="registerHit({{ ring.points }})"
+      style="cursor: pointer; vector-effect: non-scaling-stroke;"
+    />
+  {% endfor %}
+</svg>
+
+<h3>Round : 1</h3>
+
+
+<script>
+function registerHit(points) {
+    console.log("Hit! Points awarded:", points);
+    // You can now update a score counter or send this to your Django backend
+}
+</script>
+
+{% endblock content %}

@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block content %}
+    <h2>{{ game.name }}</h2>
+    <h3>{{ knife.name }}</h3>
+    <hr/>
+<form action="" method="post">
+    {% csrf_token %}
+
+    {% for field in form %}
+        {# Check if this field starts a new set by looking at the label or name #}
+        {% if "Throw 1" in field.label and not forloop.first %}
+            <br><hr><br>
+            <h3>Set {{ field.name|slice:"4:5" }}</h3> <!-- Optional header -->
+        {% elif forloop.first %}
+            <h3>Set 1</h3>
+        {% endif %}
+
+        <div class="field-wrapper">
+            {{ field.label_tag }} {{ field }}
+            {{ field.errors }}
+        </div>
+    {% endfor %}
+
+    <br>
+    <input type="submit" value="Submit Score">
+</form>
+
+{% endblock content %}
