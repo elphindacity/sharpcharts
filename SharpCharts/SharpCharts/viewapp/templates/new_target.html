@@ -1,11 +1,15 @@
 {% extends "layout.html" %}
+{% load crispy_forms_tags %}
+
 {% block content %}
-<h2>🎯 Add New Target 🎯</h2>
+<div class="text-center">
+    <h2>🎯 New Target 🎯</h2>
+</div>
   <form action="" method= "post">
       {% csrf_token %}
       <br>
-      {{form}}
+      {{ form|crispy }}
       <br>
-      <input type="submit" value="Enter">
+      <input type="submit" value="Submit" class="btn btn-success" style="color:black">
   </form>
 {% endblock %}

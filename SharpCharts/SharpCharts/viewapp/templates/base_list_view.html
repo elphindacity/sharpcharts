@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+{% block content %}
+
+<!-- SHARED STYLING -->
+<style>
+    .item-details { padding-left: 25px; margin-bottom: 15px; }
+    .item-details p { margin: 5px 0; }
+    .dark-card { background-color: black; border: 1px solid #333; color: white; }
+</style>
+
+<!-- DYNAMIC HEADER -->
+<div class="text-center">
+    <h2>{% block list_title %}{% endblock %}</h2>
+</div>
+<hr/>
+
+<!-- DYNAMIC LOOP -->
+{% for item in items %}
+    <div class="card shadow-sm p-4 dark-card">
+        <h3>{{ item.name }}</h3>
+        <div class="item-details">
+            {% block item_details %}{% endblock %}
+        </div>
+
+        <div class="d-flex gap-2 align-items-center">
+            <a href="{% url edit_url item.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+            <form action="{% url delete_url item.pk %}" method="POST" class="m-0">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger" 
+                        onclick="return confirm('Are you sure?');">Delete</button>
+            </form>
+        </div>
+    </div>
+    <hr/>
+{% endfor %}
+
+<!-- DYNAMIC ADD BUTTON -->
+<div class="text-center mt-4">
+    <a href="{% url add_url %}" class="btn btn-success" style="color:black">
+        {% block add_button_text %}{% endblock %}
+    </a>
+</div>
+
+{% endblock %}

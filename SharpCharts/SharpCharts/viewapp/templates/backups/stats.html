@@ -1,0 +1,28 @@
+{% extends "layout.html" %}
+{% block content %}
+    <h2>📈 Statistics 📈</h2>
+<br/>
+<hr/>
+<style>
+    .score-details {
+        padding-left: 25px;
+        margin-bottom: 15px;
+    }
+    .score-details p {
+        margin: 5px 0; /* Tightens up the spacing between the lines */
+    }
+</style>
+
+{% for score in score_list %}
+    <h3>{{ score.game }}</h3>
+    <h4>{{ score.date_played }}</h4>
+    <div class="game-details">
+        <p>Target : {{ score.game.target }}</p>
+        <p># Sets : {{ score.game.sets }}</p>
+        <p>Throws Per Set : {{ score.game.throws_per_set }}</p>
+        <p>Spins Per Set : {{ score.game.spins_per_set }}</p>
+        <p>Points : {{ score.points }}</p>
+    </div>
+    <hr/>
+{% endfor %}
+{% endblock content %}

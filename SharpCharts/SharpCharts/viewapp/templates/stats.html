@@ -1,28 +1,248 @@
 {% extends "layout.html" %}
+
 {% block content %}
-    <h2>📈 Statistics 📈</h2>
-<br/>
-<hr/>
 <style>
-    .score-details {
-        padding-left: 25px;
-        margin-bottom: 15px;
+    /* 1. Sticky Header Logic */
+    .table-responsive {
+        max-height: 70vh; /* Optional: adds a scrollbar so header stays visible */
+        overflow-y: auto;
     }
-    .score-details p {
-        margin: 5px 0; /* Tightens up the spacing between the lines */
+    .table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        background-color: #212529 !important;
+        color: white;
+        border-bottom: 2px solid #373b3e;
+    }
+
+    /* 2. Sortable Cursor */
+    .sortable {
+        cursor: pointer;
+        user-select: none;
+    }
+    .sortable:hover {
+        background-color: #323539 !important;
+    }
+
+    .hidden {
+      display: none;
     }
 </style>
 
-{% for score in score_list %}
-    <h3>{{ score.game }}</h3>
-    <h4>{{ score.date_played }}</h4>
-    <div class="game-details">
-        <p>Target : {{ score.game.target }}</p>
-        <p># Sets : {{ score.game.sets }}</p>
-        <p>Throws Per Set : {{ score.game.throws_per_set }}</p>
-        <p>Spins Per Set : {{ score.game.spins_per_set }}</p>
-        <p>Points : {{ score.points }}</p>
+<div class="text-center">
+    <h2>📈 Statistics 📈</h2>
+</div>
+<hr/>
+
+<button id="toggle_history" class="mb-4">Show History</button>
+<div id="history_container">
+    <!-- Column Check Boxes-->
+    <div class="mb-3 p-3 bg-light border rounded d-flex justify-content-between align-items-center">
+        <strong>Toggle Columns:</strong>
+        <div class="form-check form-check-inline ms-3">
+            <input class="form-check-input col-toggle" type="checkbox" id="col-grade" data-column="1" checked>
+            <label class="form-check-label" for="col-grade">Grade</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input col-toggle" type="checkbox" id="col-score" data-column="2" checked>
+            <label class="form-check-label" for="col-score">Score</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input col-toggle" type="checkbox" id="col-game" data-column="3" checked>
+            <label class="form-check-label" for="col-game">Game</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input col-toggle" type="checkbox" id="col-knife" data-column="4" checked>
+            <label class="form-check-label" for="col-knife">Knife</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input col-toggle" type="checkbox" id="col-date" data-column="5" checked>
+            <label class="form-check-label" for="col-date">Date</label>
+        </div>
     </div>
-    <hr/>
-{% endfor %}
-{% endblock content %}
+
+    <!-- Table of History -->
+    <div class="table-responsive">
+        <table class="table table-hover table-striped border shadow-sm" id="statsTable">
+            <thead class="table-dark">
+                <tr>
+                    <th scope="col" class="sortable" onclick="sortTable(0)">Grade ↕</th>
+                    <th scope="col" class="sortable" onclick="sortTable(1)">Score ↕</th>
+                    <th scope="col" class="sortable" onclick="sortTable(2)">Game ↕</th>
+                    <th scope="col" class="sortable" onclick="sortTable(3)">Knife ↕</th>
+                    <th scope="col" class="sortable" onclick="sortTable(4)">Date ↕</th>
+                </tr>
+                <tr class="bg-secondary">
+                    <th><select class="form-select form-select-sm filter-select" data-column="0"><option value="all">All</option></select></th>
+                    <th><select class="form-select form-select-sm filter-select" data-column="1"><option value="all">All</option></select></th>
+                    <th><select class="form-select form-select-sm filter-select" data-column="2"><option value="all">All</option></select></th>
+                    <th><select class="form-select form-select-sm filter-select" data-column="3"><option value="all">All</option></select></th>
+                    <th><select class="form-select form-select-sm filter-select" data-column="4"><option value="all">All</option></select></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for score in score_list %}
+                <tr>
+                    <td>{{ score.grade|floatformat:1 }}%</td>
+                    <td>{{ score.total_points }}/{{ score.game.max_points }}</td>
+                    <td>{{ score.game }}</td>
+                    <td>{{ score.knife }}</td>
+                    <td>{{ score.date_played.date }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td id="empty-msg" colspan="5" class="text-center text-muted">No game history found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const checkboxes = document.querySelectorAll('.col-toggle');
+    const emptyMsgCell = document.getElementById('empty-msg');
+
+    function updateColspan() {
+        if (emptyMsgCell) {
+            const visibleCount = document.querySelectorAll('.col-toggle:checked').length;
+            emptyMsgCell.setAttribute('colspan', visibleCount);
+        }
+    }
+
+    checkboxes.forEach(checkbox => {
+        checkbox.addEventListener('change', function() {
+            // Safety check: don't hide the last column
+            if (document.querySelectorAll('.col-toggle:checked').length === 0) {
+                this.checked = true;
+                alert("You must keep at least one column visible!");
+                return;
+            }
+
+            const columnNum = this.getAttribute('data-column');
+            const isVisible = this.checked;
+
+            // Target headers and data cells
+            const cells = document.querySelectorAll(
+                `#statsTable th:nth-child(${columnNum}), #statsTable td:nth-child(${columnNum})`
+            );
+
+            cells.forEach(cell => {
+                cell.style.display = isVisible ? '' : 'none';
+            });
+
+            updateColspan();
+        });
+    });
+
+    function sortTable(n) {
+        var table, rows, switching, i, x, y, shouldSwitch, dir, switchcount = 0;
+        table = document.getElementById("statsTable");
+        switching = true;
+        dir = "asc";
+
+        while (switching) {
+            switching = false;
+            rows = table.rows;
+            // Iterate rows, skipping header (0) and potentially empty message
+            for (i = 1; i < (rows.length - 1); i++) {
+                if (rows[i].contains(emptyMsgCell)) continue;
+
+                shouldSwitch = false;
+                x = rows[i].getElementsByTagName("TD")[n];
+                y = rows[i + 1].getElementsByTagName("TD")[n];
+
+                if(!x || !y) continue;
+
+                let xVal = x.innerText.toLowerCase().replace(/%/g, '');
+                let yVal = y.innerText.toLowerCase().replace(/%/g, '');
+
+                let xNum = parseFloat(xVal.split('/')[0]);
+                let yNum = parseFloat(yVal.split('/')[0]);
+
+                if (dir == "asc") {
+                    if (!isNaN(xNum) && !isNaN(yNum)) {
+                        if (xNum > yNum) { shouldSwitch = true; break; }
+                    } else if (xVal > yVal) { shouldSwitch = true; break; }
+                } else if (dir == "desc") {
+                    if (!isNaN(xNum) && !isNaN(yNum)) {
+                        if (xNum < yNum) { shouldSwitch = true; break; }
+                    } else if (xVal < yVal) { shouldSwitch = true; break; }
+                }
+            }
+            if (shouldSwitch) {
+                rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+                switching = true;
+                switchcount ++;
+            } else if (switchcount == 0 && dir == "asc") {
+                dir = "desc";
+                switching = true;
+            }
+        }
+    }
+
+    // Initialize colspan on load
+    updateColspan();
+
+    const toggle_btn = document.querySelector('#toggle_history');
+    const content = document.querySelector('#history_container');
+
+    // Using an event listener
+    toggle_btn.addEventListener('click', () => {
+        content.classList.toggle('hidden');
+        const isHidden = content.classList.contains('hidden');
+        toggle_btn.textContent = isHidden ? 'Show History' : 'Hide History';
+    });
+
+    document.addEventListener("DOMContentLoaded", function() {
+    const table = document.getElementById("statsTable");
+    const selects = document.querySelectorAll(".filter-select");
+    const rows = table.querySelectorAll("tbody tr");
+
+    // 1. Populate Dropdowns with Unique Values
+    selects.forEach((select) => {
+        const colIdx = select.getAttribute("data-column");
+        const uniqueValues = new Set();
+
+        rows.forEach(row => {
+            const cell = row.getElementsByTagName("td")[colIdx];
+            if (cell && !row.contains(emptyMsgCell)) {
+                uniqueValues.add(cell.innerText.trim());
+            }
+        });
+
+        // Add sorted unique values to the dropdown
+        Array.from(uniqueValues).sort().forEach(val => {
+            const opt = document.createElement("option");
+            opt.value = val;
+            opt.innerText = val;
+            select.appendChild(opt);
+        });
+
+        // 2. Add Event Listener for filtering
+        select.addEventListener("change", filterTable);
+    });
+
+    function filterTable() {
+        const filters = Array.from(selects).map(s => ({
+            index: s.getAttribute("data-column"),
+            value: s.value
+        }));
+
+        rows.forEach(row => {
+            if (row.contains(emptyMsgCell)) return;
+
+            // Check if row matches ALL active filters
+            const isMatch = filters.every(f => {
+                if (f.value === "all") return true;
+                const cellText = row.getElementsByTagName("td")[f.index].innerText.trim();
+                return cellText === f.value;
+            });
+
+            row.style.display = isMatch ? "" : "none";
+        });
+    }
+});
+</script>
+{% endblock %}
